@@ -53,8 +53,13 @@ call SourceFIle('/src/plugConfig/ctrlsf.vim')
 " fzf 搜索
 call SourceFIle('/src/plugConfig/FzfConfig.vim')
 
+" 动态启动页
+call SourceFIle('/src/plugConfig/milli.vim')
+
 " Ai 代码补全
-call SourceFIle('/src/plugConfig/codeium.vim')
+if has('nvim-0.10')
+  call SourceFIle('/src/plugConfig/minuet.vim')
+endif
 
 " fzf_mru 最近常打开文件
 " let g:fzf_mru_file_list_size = 10
@@ -136,11 +141,10 @@ function! s:show_documentation()
   endif
 endfunction
 
-" 相同词高亮
-autocmd CursorHold * silent call CocActionAsync('highlight')
-
 augroup mygroup
   autocmd!
+  " 相同词高亮
+  autocmd CursorHold * silent call CocActionAsync('highlight')
   " Setup formatexpr specified filetype(s).
   autocmd FileType typescript,json setl formatexpr=CocAction('formatSelected')
   " Update signature help on jump placeholder.
@@ -183,9 +187,6 @@ let g:NERDToggleCheckAllLines = 1
 nmap <C-c>   <Plug>NERDCommenterToggle
 vmap <C-c>   <Plug>NERDCommenterToggle<CR>gv
 
-" coc-highlight
-autocmd CursorHold * silent call CocActionAsync('highlight')
-
 imap <C-x> <Esc>:wq<CR>
 
 " xdebug调试
@@ -206,9 +207,9 @@ let g:VM_maps                       = {}
 let g:VM_maps['Find Under']         = '<C-d>'
 let g:VM_maps['Find Subword Under'] = '<C-d>'
 let g:VM_maps['Select All']         = '<C-l>'
-let g:VM_maps['Select h']           = '<S-Left>'
-let g:VM_maps['Select l']           = '<S-Right>'
-let g:VM_maps['Add Cursor Up']      = '<S-Up>'
+" let g:VM_maps['Select h']           = '<S-Left>'
+" let g:VM_maps['Select l']           = '<S-Right>'
+" let g:VM_maps['Add Cursor Up']      = '<S-Up>'
 let g:VM_maps['Add Cursor Down']    = '<C-Down>'
 " let g:VM_maps['Add Cursor At Pos']  = '<C-x>'
 " let g:VM_maps['Add Cursor At Word'] = '<C-w>'
@@ -217,9 +218,11 @@ let g:VM_maps['Remove Region']      = 'q'
 "************* 彩虹括号 ***************************************"
 call SourceFIle('/src/plugConfig/rainbow.vim')
 
-if (has('nvim'))
-  " gitleng 插件 nvim 独占
-  source ~/.config/nvim/src/plugConfig/blamer.vim
+" 查看当前行的 Git 提交记录
+nnoremap <silent> <leader>gb <Cmd>CocCommand git.showBlameDoc<CR>
+
+if has('nvim')
+  call SourceFIle('/src/plugConfig/neoscroll.vim')
 endif
 
 " Copilot

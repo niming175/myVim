@@ -1,3 +1,5 @@
 /.vim/
 plugged/
 .DS_Store
+/cspell.user-words.json
+/cspell.user-words.json.tmp

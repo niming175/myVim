@@ -18,6 +18,11 @@ end
 -- 2. 调试 UI 布局配置（保留原有设计）
 if has_dapui then
   dapui.setup({
+    icons = {
+      expanded = "▾",
+      collapsed = "▸",
+      current_frame = "▸",
+    },
     layouts = {
       {
         elements = {
@@ -78,37 +83,6 @@ if has_dapui then
     end
     vim.cmd('normal! ' .. vim.v.count1 .. '\r')
   end, { silent = true, desc = '按回车进入调试悬浮窗' })
-
-  -- 提取光标下的有效 PHP 变量（必须带 $ 且长度大于 1，防段错误）
-  local function get_php_var_under_cursor()
-    local line = vim.api.nvim_get_current_line()
-    local col = vim.api.nvim_win_get_cursor(0)[2] + 1
-    local before = line:sub(1, col)
-    local after = line:sub(col + 1)
-    local prefix = before:match('[%$%w_]*$') or ''
-    local suffix = after:match('^[%w_]*') or ''
-    local expr = prefix .. suffix
-    if expr:sub(1, 1) == '$' and #expr > 1 then
-      return expr
-    end
-    return nil
-  end
-
-  -- 停留感应延迟 500ms：仅在断点暂停且光标在有效变量时触发，enter=false 不聚焦
-  vim.opt.updatetime = 500
-  vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-    callback = function()
-      local session = dap.session()
-      if session and session.current_frame and vim.bo.buftype == '' and vim.bo.filetype == 'php' then
-        local var = get_php_var_under_cursor()
-        if var then
-          pcall(function()
-            dapui.eval(var, { enter = false })
-          end)
-        end
-      end
-    end,
-  })
 end
 
 -- 3. 断点图标美化
@@ -127,8 +101,17 @@ dap.configurations.php = {
   {
     type = 'php',
     request = 'launch',
+    name = 'Listen for Xdebug (Host)',
+    hostname = '127.0.0.1',
+    port = 9003,
+  },
+  {
+    type = 'php',
+    request = 'launch',
     name = 'Listen for Xdebug (Docker)',
     port = 9003,
+    ide_key = 'default',
+    timeout = 5,
     pathMappings = {
       ['/var/www/analysis'] = '/Volumes/Documents/www/analysis',
       ['/var/www'] = '/Volumes/Documents/www',
@@ -136,7 +119,7 @@ dap.configurations.php = {
   },
 }
 
--- 6. 快捷查看变量浮窗（支持 PHP 的 $ 变量名提取）
+-- 6. 快捷查看变量浮窗（支持 PHP 的 $ 变量名提取，弹出但不聚焦）
 _G.dap_eval_php = function()
   if not dap.session() then
     return
@@ -149,9 +132,9 @@ _G.dap_eval_php = function()
   local suffix = after:match('^[%w_]*') or ''
   local expr = prefix .. suffix
   if expr ~= '' and expr ~= '$' then
-    dapui.eval(expr)
+    dapui.eval(expr, { enter = false })
   else
-    dapui.eval()
+    dapui.eval(nil, { enter = false })
   end
 end
 EOF
@@ -167,3 +150,8 @@ nnoremap <silent> <Leader>dr :lua require('dap').repl.open()<CR>
 nnoremap <silent> <Leader>du :lua require('dapui').toggle()<CR>
 nnoremap <silent> <Leader>de :lua _G.dap_eval_php()<CR>
 vnoremap <silent> <Leader>de :lua require('dapui').eval()<CR>
+" Ctrl + Leader (即 Ctrl + Space) 触发字段信息弹窗
+nnoremap <silent> <C-Space> :lua _G.dap_eval_php()<CR>
+vnoremap <silent> <C-Space> :lua require('dapui').eval()<CR>
+nnoremap <silent> <C-@> :lua _G.dap_eval_php()<CR>
+vnoremap <silent> <C-@> :lua require('dapui').eval()<CR>

@@ -38,6 +38,11 @@ Plug 'lvht/fzf-mru'
 " 打开会话，会有头牛
 Plug 'mhinz/vim-startify'
 
+if has('nvim-0.10')
+  " 动态字符启动页
+  Plug 'amansingh-afk/milli.nvim'
+endif
+
 " 搜索
 " Plug 'mileszs/ack.vim'
 
@@ -82,24 +87,20 @@ Plug 'mg979/vim-visual-multi', {'branch': 'master'}
 " 🌈括号
 Plug 'luochen1990/rainbow'
 
-" tagbar 函数树
-Plug 'majutsushi/tagbar'
-
 " 全局搜搜
 Plug 'dyng/ctrlsf.vim'
-
-" gitlens
-Plug 'APZelos/blamer.nvim'
 
 " mdx support
 Plug 'jxnblk/vim-mdx-js'
 
 " AI 代码补全
 " Plug 'github/copilot.vim' 这个要收费
-
-Plug 'Exafunction/codeium.vim', { 'branch': 'main' }
+Plug 'milanglacier/minuet-ai.nvim'
 
 " 代码编辑风格维护标准
 Plug 'editorconfig/editorconfig-vim'
+
+" 平滑滚动动画插件 (Neovim 独占)
+Plug 'karb94/neoscroll.nvim'
 
 call plug#end()

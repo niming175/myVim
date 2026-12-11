@@ -16,7 +16,7 @@ set incsearch
 set ignorecase
 set smartcase
 
-set updatetime=100
+set updatetime=300
 
 " Don't pass message to | ins-completion-memu
 set shortmess+=c

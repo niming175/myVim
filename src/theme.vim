@@ -29,3 +29,13 @@ highlight CursorLine guibg=#6a6c6b ctermbg=213 guifg=NONE ctermfg=NONE
 " 淡化，弱化颜色，用于不需要突出显示的部分，比如未使用的变量
 highlight CocFadeOut guifg=#ADADAA ctermfg=247 gui=bold
 
+" AI 补全幽灵建议文字颜色（暗灰斜体，独立于 Comment）
+highlight MinuetVirtualText guifg=#808080 ctermfg=244 gui=italic
+
+" 大纲（CocOutline）侧边栏浅灰色背景
+highlight CocOutlineBg guibg=#32363f guifg=#dcdcdc
+augroup CocOutlineTheme
+  autocmd!
+  autocmd FileType coctree setlocal winhighlight=Normal:CocOutlineBg,NormalNC:CocOutlineBg
+augroup END
+
